@@ -64,35 +64,69 @@ Complete!
         rule -inf: not_defined diskcheck_status or diskcheck_status eq ERROR
 	```
 
+### 4.設定例
+ * 図1の場合(共有ディスクをreadによる監視、ローカルディスクをwriteによる監視を実施)の設定例を以下に示します。
+
+```
+clone clnDiskd1 prmDiskd1
+clone clnDiskd2 prmDiskd2
+
+primitive prmDiskd1 ocf:pacemaker:diskd \
+    params \
+            name="diskcheck_status_internal" \
+            device="/dev/vda" \
+            options="-e -t 60" \
+            interval="10" \
+            dampen="2" \
+    op start interval="0s" timeout="20s" on-fail="restart" \
+    op monitor interval="10s" timeout="20s" on-fail="restart" \
+    op stop interval="0s" timeout="20s" on-fail="ignore"
+
+primitive prmDiskd2 ocf:pacemaker:diskd \
+    params \
+            name="diskcheck_status_internal" \
+            write_dir="/tmp" \
+            options="-e -t 60" \
+            interval="10" \
+            dampen="2" \
+    op start interval="0s" timeout="20s" on-fail="restart" \
+    op monitor interval="10s" timeout="20s" on-fail="restart" \
+    op stop interval="0s" timeout="20s" on-fail="ignore"
+
+location rsc_location-group1-1 group1 \
+    rule -inf: not_defined diskcheck_status_internal or diskcheck_status_internal eq ERROR
+    rule -inf: not_defined diskcheck_status or diskcheck_status eq ERROR
+```
+
+
+
 ### 4.動作確認
  * diskdが正常に起動していることを"crm_mon -A1"で確認します。
 
 ```
-# crm_mon -rfA1
-Last updated: Fri Jan 16 09:33:01 2015
-Last change: Fri Jan 16 09:32:55 2015
+# crm_mon -A1
+Last updated: Fri Jan 16 09:49:05 2015
+Last change: Fri Jan 16 09:48:35 2015
 Stack: corosync
 Current DC: rhel65-1 (3232261527) - partition WITHOUT quorum
 Version: 1.1.12-561c4cf
 1 Nodes configured
-2 Resources configured
+3 Resources configured
 
 
 Online: [ rhel65-1 ]
-
-Full list of resources:
 
  Resource Group: group1
      prmDummy   (ocf::pacemaker:Dummy): Started rhel65-1 
  Clone Set: clnDiskd1 [prmDiskd1]
      Started: [ rhel65-1 ]
+ Clone Set: clnDiskd2 [prmDiskd2]
+     Started: [ rhel65-1 ]
 
 Node Attributes:
 * Node rhel65-1:
     + diskcheck_status                  : normal    
-
-Migration summary:
-* Node rhel65-1: 
+    + diskcheck_status_internal         : normal    
 ```
 
  * ディスクの状態を表す属性値は、以下のように表示されます。
