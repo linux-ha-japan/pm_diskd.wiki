@@ -70,7 +70,7 @@ Complete!
 	```
 
 ## 5.設定例
- * 図1の場合(共有ディスクをreadによる監視、ローカルディスクをwriteによる監視を実施)の設定例を以下に示します。
+ * 共有ディスクをreadによる監視、ローカルディスクをwriteによる監視を実施する場合の設定例を以下に示します。
 
 ```
 clone clnDiskd1 prmDiskd1
@@ -102,8 +102,6 @@ location rsc_location-group1-1 group1 \
     rule -inf: not_defined diskcheck_status_internal or diskcheck_status_internal eq ERROR
     rule -inf: not_defined diskcheck_status or diskcheck_status eq ERROR
 ```
-
-
 
 ## 6.動作確認
  * diskdが正常に起動していることを"crm_mon -A1"で確認します。
